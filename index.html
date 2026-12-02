@@ -408,7 +408,6 @@ window.addEventListener('keydown', (e) => {
         function createParticles() {
             const sg=new THREE.SphereGeometry(0.5,32,32); const bg=new THREE.BoxGeometry(0.55,0.55,0.55); const c=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-0.5,0),new THREE.Vector3(0,0.3,0),new THREE.Vector3(0.1,0.5,0),new THREE.Vector3(0.3,0.4,0)]); const cg=new THREE.TubeGeometry(c,16,0.08,8,false);
             const gm=new THREE.MeshStandardMaterial({color:CONFIG.colors.champagneGold,metalness:1,roughness:0.1,envMapIntensity:2,emissive:0x443300,emissiveIntensity:0.3});
-            const nmd=new THREE.MeshStandardMaterial({color:CONFIG.colors.deepGreen,metalness:0.1,roughness:0.9,flatShading:true,emissive:0x001a08,emissiveIntensity:0.3});
             const nml=new THREE.MeshStandardMaterial({color:CONFIG.colors.pineGreen,metalness:0.1,roughness:0.85,flatShading:true,emissive:0x0a2a12,emissiveIntensity:0.25});
             const nmm=new THREE.MeshStandardMaterial({color:CONFIG.colors.midGreen,metalness:0.1,roughness:0.9,flatShading:true,emissive:0x06260f,emissiveIntensity:0.28});
             const rm=new THREE.MeshPhysicalMaterial({color:CONFIG.colors.accentRed,metalness:0.3,roughness:0.2,clearcoat:1,emissive:0x330000});
@@ -416,7 +415,7 @@ window.addEventListener('keydown', (e) => {
             const pm2=new THREE.MeshStandardMaterial({color:CONFIG.colors.softPink,metalness:0.1,roughness:0.5,emissive:0x33101f,emissiveIntensity:0.25});
             const tgm=new THREE.MeshPhysicalMaterial({color:CONFIG.colors.tealGreen,metalness:0.25,roughness:0.25,clearcoat:1,emissive:0x0a2f26,emissiveIntensity:0.3});
             const cm=new THREE.MeshStandardMaterial({map:caneTexture,roughness:0.4});
-            const rollParticle=()=>{const r=Math.random();let m,t;if(r<0.26){m=new THREE.Mesh(sg,nmd);t='GREEN_BALL';}else if(r<0.48){m=new THREE.Mesh(sg,nmm);t='GREEN_BALL';}else if(r<0.66){m=new THREE.Mesh(sg,nml);t='GREEN_BALL';}else if(r<0.74){m=new THREE.Mesh(sg,gm);t='GOLD_SPHERE';}else if(r<0.80){m=new THREE.Mesh(sg,pm);t='PINK';}else if(r<0.84){m=new THREE.Mesh(bg,pm2);t='PINK_BOX';}else if(r<0.88){m=new THREE.Mesh(sg,rm);t='RED';}else if(r<0.94){m=new THREE.Mesh(sg,tgm);t='GREEN_BALL';}else{m=new THREE.Mesh(cg,cm);t='CANE';}const s=0.4+Math.random()*0.5;m.scale.set(s,s,s);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);return{m,t};};
+            const rollParticle=()=>{const r=Math.random();let m,t;if(r<0.13){m=new THREE.Mesh(sg,gm);t='GOLD_SPHERE';}else if(r<0.26){m=new THREE.Mesh(sg,rm);t='RED';}else if(r<0.48){m=new THREE.Mesh(sg,nmm);t='GREEN_BALL';}else if(r<0.66){m=new THREE.Mesh(sg,nml);t='GREEN_BALL';}else if(r<0.74){m=new THREE.Mesh(sg,gm);t='GOLD_SPHERE';}else if(r<0.80){m=new THREE.Mesh(sg,pm);t='PINK';}else if(r<0.84){m=new THREE.Mesh(bg,pm2);t='PINK_BOX';}else if(r<0.88){m=new THREE.Mesh(sg,rm);t='RED';}else if(r<0.94){m=new THREE.Mesh(sg,tgm);t='GREEN_BALL';}else{m=new THREE.Mesh(cg,cm);t='CANE';}const s=0.4+Math.random()*0.5;m.scale.set(s,s,s);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);return{m,t};};
             for(let i=0;i<CONFIG.particles.count;i++){const{m,t}=rollParticle();mainGroup.add(m);particleSystem.push(new Particle(m,t,false));}
             // 底部加密：额外在下半区补一批粒子，让树基更饱满密实
             const hh=CONFIG.particles.treeHeight, rr0=CONFIG.particles.treeRadius;
