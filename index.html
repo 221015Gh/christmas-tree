@@ -8,6 +8,7 @@
             --glass-border: rgba(255, 255, 255, 0.08);
             --glass-highlight: rgba(255, 255, 255, 0.15);
             --accent-gold: #d4af37;
+            --accent-pink: #ff8fc7;
             --accent-gold-gradient: linear-gradient(135deg, #fceea7 0%, #d4af37 100%);
             --text-main: #ffffff;
             --text-sub: #b0b0b5;
@@ -45,7 +46,7 @@
         /* 修复 input file 样式 */.bottom-left-panel .elegant-btn { width: 100%; font-size: 10px; height: 28px; position: relative; }
         .elegant-btn input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
-        .ui-title-main { font-family: 'SimSun', 'Songti SC', serif; font-size: 14px; font-weight: bold; color: #fff1c1; text-shadow: 0 0 10px rgba(212, 175, 55, 0.3); border-bottom: 1px solid rgba(212, 175, 55, 0.2); padding-bottom: 4px; margin-bottom: 6px; letter-spacing: 2px; text-align: center; }
+        .ui-title-main { font-family: 'SimSun', 'Songti SC', serif; font-size: 14px; font-weight: bold; color: #ffe3f1; text-shadow: 0 0 10px rgba(255,143,199, 0.35), 0 0 10px rgba(212, 175, 55, 0.3); border-bottom: 1px solid rgba(255,143,199,0.25); padding-bottom: 4px; margin-bottom: 6px; letter-spacing: 2px; text-align: center; }
         .ui-title-sub { font-size: 12px; color: #b0b0b5; margin-top: 6px; margin-bottom: 3px; letter-spacing: 1px; font-weight: 700; text-transform: uppercase; }
         .control-label { color: #aaa; font-size: 11px; font-weight: 700; }
         .control-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 5px; }
@@ -201,7 +202,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         const EXPORTED_DATA = null;
 
         let CONFIG = {
-            colors: { bg: 0x000000, champagneGold: 0xffd966, deepGreen: 0x03180a, accentRed: 0x990000 },
+            colors: { bg: 0x000000, champagneGold: 0xffd966, deepGreen: 0x03180a, accentRed: 0x990000, blushPink: 0xff8fc7, softPink: 0xffc2dd },
             particles: { count: 1500, dustCount: 2500, treeHeight: 24, treeRadius: 8 },
             snow: { count: 1500, range: 70, speed: 3.5, sizeBase: 0.12, sizeVar: 0.1 }, 
             camera: { z: 50 },
@@ -381,13 +382,15 @@ window.addEventListener('keydown', (e) => {
             const g=new THREE.IcosahedronGeometry(CONFIG.snow.sizeBase,0);
             const m=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.15,transmission:0.9,thickness:0.5,envMapIntensity:1.5,clearcoat:1,clearcoatRoughness:0.1,ior:1.33});
             snowInstancedMesh=new THREE.InstancedMesh(g,m,CONFIG.snow.count); snowInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+            const whiteCol=new THREE.Color(0xffffff), pinkCol=new THREE.Color(0xffc2dd);
             for(let i=0;i<CONFIG.snow.count;i++){
                 snowDummy.position.set((Math.random()-0.5)*CONFIG.snow.range, Math.random()*CONFIG.snow.range, (Math.random()-0.5)*CONFIG.snow.range);
                 snowDummy.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
                 const s=0.5+Math.random()*CONFIG.snow.sizeVar; snowDummy.scale.set(s,s,s); snowDummy.updateMatrix();
                 snowInstancedMesh.setMatrixAt(i,snowDummy.matrix);
+                snowInstancedMesh.setColorAt(i, Math.random()<0.2?pinkCol:whiteCol);
                 snowData.push({vy:(Math.random()*0.5+0.8), rx:(Math.random()-0.5)*2, ry:(Math.random()-0.5)*2, rz:(Math.random()-0.5)*2});
-            } scene.add(snowInstancedMesh);
+            } if(snowInstancedMesh.instanceColor)snowInstancedMesh.instanceColor.needsUpdate=true; scene.add(snowInstancedMesh);
         }
 
         class Particle {
@@ -407,11 +410,13 @@ window.addEventListener('keydown', (e) => {
             const gm=new THREE.MeshStandardMaterial({color:CONFIG.colors.champagneGold,metalness:1,roughness:0.1,envMapIntensity:2,emissive:0x443300,emissiveIntensity:0.3});
             const grm=new THREE.MeshStandardMaterial({color:CONFIG.colors.deepGreen,metalness:0.2,roughness:0.8,emissive:0x002200,emissiveIntensity:0.2});
             const rm=new THREE.MeshPhysicalMaterial({color:CONFIG.colors.accentRed,metalness:0.3,roughness:0.2,clearcoat:1,emissive:0x330000});
+            const pm=new THREE.MeshPhysicalMaterial({color:CONFIG.colors.blushPink,metalness:0.2,roughness:0.18,clearcoat:1,emissive:0x4a1030,emissiveIntensity:0.35});
+            const pm2=new THREE.MeshStandardMaterial({color:CONFIG.colors.softPink,metalness:0.1,roughness:0.5,emissive:0x33101f,emissiveIntensity:0.25});
             const cm=new THREE.MeshStandardMaterial({map:caneTexture,roughness:0.4});
-            for(let i=0;i<CONFIG.particles.count;i++){const r=Math.random();let m,t;if(r<0.4){m=new THREE.Mesh(bg,grm);t='BOX';}else if(r<0.7){m=new THREE.Mesh(bg,gm);t='GOLD_BOX';}else if(r<0.92){m=new THREE.Mesh(sg,gm);t='GOLD_SPHERE';}else if(r<0.97){m=new THREE.Mesh(sg,rm);t='RED';}else{m=new THREE.Mesh(cg,cm);t='CANE';}const s=0.4+Math.random()*0.5;m.scale.set(s,s,s);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);mainGroup.add(m);particleSystem.push(new Particle(m,t,false));}
+            for(let i=0;i<CONFIG.particles.count;i++){const r=Math.random();let m,t;if(r<0.34){m=new THREE.Mesh(bg,grm);t='BOX';}else if(r<0.55){m=new THREE.Mesh(bg,gm);t='GOLD_BOX';}else if(r<0.78){m=new THREE.Mesh(sg,gm);t='GOLD_SPHERE';}else if(r<0.88){m=new THREE.Mesh(sg,pm);t='PINK';}else if(r<0.93){m=new THREE.Mesh(bg,pm2);t='PINK_BOX';}else if(r<0.97){m=new THREE.Mesh(sg,rm);t='RED';}else{m=new THREE.Mesh(cg,cm);t='CANE';}const s=0.4+Math.random()*0.5;m.scale.set(s,s,s);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);mainGroup.add(m);particleSystem.push(new Particle(m,t,false));}
             const st=new THREE.Mesh(new THREE.OctahedronGeometry(1.2,0),new THREE.MeshStandardMaterial({color:0xffdd88,emissive:0xffaa00,emissiveIntensity:1,metalness:1,roughness:0}));st.position.set(0,CONFIG.particles.treeHeight/2+1.2,0);mainGroup.add(st);mainGroup.add(photoMeshGroup);
         }
-        function createDust(){const g=new THREE.TetrahedronGeometry(0.08,0);const m=new THREE.MeshBasicMaterial({color:0xffeebb,transparent:true,opacity:0.8});for(let i=0;i<CONFIG.particles.dustCount;i++){const ms=new THREE.Mesh(g,m);ms.scale.setScalar(0.5+Math.random());mainGroup.add(ms);particleSystem.push(new Particle(ms,'DUST',true));}}
+        function createDust(){const g=new THREE.TetrahedronGeometry(0.08,0);const mg=new THREE.MeshBasicMaterial({color:0xffeebb,transparent:true,opacity:0.8});const mp=new THREE.MeshBasicMaterial({color:0xffb6d9,transparent:true,opacity:0.8});for(let i=0;i<CONFIG.particles.dustCount;i++){const mat=Math.random()<0.35?mp:mg;const ms=new THREE.Mesh(g,mat);ms.scale.setScalar(0.5+Math.random());mainGroup.add(ms);particleSystem.push(new Particle(ms,'DUST',true));}}
         function createDefaultPhotos(){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#050505';x.fillRect(0,0,512,512);x.strokeStyle='#eebb66';x.lineWidth=15;x.strokeRect(20,20,472,472);x.font='500 60px Times New Roman';x.fillStyle='#eebb66';x.textAlign='center';x.fillText("JOYEUX",256,230);x.fillText("NOEL",256,300);createPhotoTexture(c.toDataURL(),'default');}
         function createPhotoTexture(b,id){
             const img=new Image();
