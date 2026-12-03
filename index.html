@@ -475,6 +475,7 @@ window.addEventListener('keydown', (e) => {
                 case 'live': return STATE.hand.detected ? ' · 手势识别中' : ' · 等待手势（20-30cm）';
                 case 'requesting': return ' · 摄像头连接中…';
                 case 'denied': return ' · 摄像头权限被拒：点『重试』';
+                case 'model-fail': return ' · 识别模型加载失败：点『重试』';
                 case 'busy': return ' · 摄像头被其他页面占用：关掉后用『重试』';
                 case 'no-device': return ' · 没找到摄像头';
                 case 'ended': return ' · 摄像头已断开：点『重试』';
@@ -494,7 +495,7 @@ window.addEventListener('keydown', (e) => {
                 dot.style.boxShadow = '0 0 6px ' + c;
             }
             const names = { idle: '摄像头未启动', requesting: '摄像头连接中…', live: '摄像头已连接', denied: '权限被拒',
-                            busy: '被其他页面占用', 'no-device': '未找到摄像头', ended: '摄像头已断开', error: '摄像头异常' };
+                            busy: '被其他页面占用', 'no-device': '未找到摄像头', ended: '摄像头已断开', error: '摄像头异常', 'model-fail': '识别模型加载失败' };
             const msg = document.getElementById('cam-msg');
             if (msg) msg.innerText = detail ? ((names[state] || state) + '：' + detail) : (names[state] || state);
             const btn = document.getElementById('cam-retry');
@@ -546,11 +547,15 @@ window.addEventListener('keydown', (e) => {
             try {
                 const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
                 const v = await FilesetResolver.forVisionTasks("https://registry.npmmirror.com/@mediapipe/tasks-vision/0.10.3/files/wasm");
-                const opts = (delegate) => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: delegate }, runningMode: "VIDEO", numHands: 1 });
+                const opts = (delegate) => ({ baseOptions: { modelAssetPath: "./hand_landmarker.task", delegate: delegate }, runningMode: "VIDEO", numHands: 1 });
                 try { handLandmarker = await HandLandmarker.createFromOptions(v, opts("GPU")); }
                 catch (errGPU) { console.warn('GPU delegate failed, retry CPU', errGPU); handLandmarker = await HandLandmarker.createFromOptions(v, opts("CPU")); }
                 predictWebcam();
-            } catch (e) { console.warn('hand model failed', e); }
+            } catch (e) {
+                console.warn('hand model failed', e);
+                const reason = (e && (e.name || e.message)) ? String(e.name || e.message).slice(0, 60) : '识别模块加载失败';
+                setCamState('model-fail', reason);
+            }
         }
 
         (function bindCamRetry() {
